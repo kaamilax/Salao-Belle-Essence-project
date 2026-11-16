@@ -1,0 +1,65 @@
+:root {
+  --color-ivory: #F7F3E8;
+  --color-champ: #EDE2CC;
+  --color-dune: #DCC9A7;
+  --color-amber: #B99668;
+  --color-gold: #8A724C;
+  --color-ink: #3D311E;
+  --color-warm: #FCF9F2;
+
+  --font-display: "Cormorant Garamond", Georgia, serif;
+  --font-sans: "Jost", system-ui, sans-serif;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  background-color: var(--color-ivory);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  min-height: 100vh;
+}
+
+button, input {
+  font-family: inherit;
+}
+
+.app-container {
+  min-height: 100vh;
+}
+
+.main-content {
+  max-width: 1152px;
+  margin: 0 auto;
+  padding: 20px 16px 128px;
+}
+
+@media (min-width: 768px) {
+  .main-content {
+    padding: 20px 32px 64px;
+  }
+}
+
+.toast {
+  position: fixed;
+  left: 50%;
+  transform: translateX(-50%);
+  bottom: 112px;
+  z-index: 60;
+  background-color: var(--color-ink);
+  color: var(--color-ivory);
+  border-radius: 9999px;
+  padding: 12px 20px;
+  font-size: 0.875rem;
+  box-shadow: 0 10px 15px rgba(0, 0, 0, 0.15);
+}
+
+@media (min-width: 768px) {
+  .toast {
+    bottom: 32px;
+  }
+}

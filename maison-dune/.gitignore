@@ -1,0 +1,31 @@
+# Logs
+logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+lerna-debug.log*
+
+# Dependências e builds
+node_modules
+dist
+dist-ssr
+*.local
+
+# Variáveis de ambiente e segredos (nunca suba senhas ou chaves de API)
+.env
+.env.*
+!.env.example
+
+# Arquivos do sistema e editores
+.vscode/*
+!.vscode/extensions.json
+.idea
+.DS_Store
+Thumbs.db
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
