@@ -1,0 +1,21 @@
+.divP {
+    background-color: bisque;
+    padding: 100px;
+    margin: 15px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+
+    border-radius: 20px;
+}
+
+.btn{
+    
+    padding: 6px;
+    border-radius: 15px;
+    border: none;
+    color: aliceblue;
+    background-color: brown;
+    
+}
+
