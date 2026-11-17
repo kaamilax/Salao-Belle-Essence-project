@@ -1,21 +1,68 @@
-.divP {
-    background-color: bisque;
-    padding: 100px;
-    margin: 15px;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-
-    border-radius: 20px;
+.agenda-title {
+  font-family: var(--font-display);
+  font-size: 1.875rem;
+  font-weight: 600;
+  margin-bottom: 16px;
 }
 
-.btn{
-    
-    padding: 6px;
-    border-radius: 15px;
-    border: none;
-    color: aliceblue;
-    background-color: brown;
-    
+.agenda-grid {
+  display: grid;
+  gap: 12px;
+  grid-template-columns: 1fr;
 }
 
+@media (min-width: 768px) {
+  .agenda-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+.agenda-card {
+  background-color: var(--color-warm);
+  border: 1px solid var(--color-dune);
+  border-radius: 24px;
+  padding: 20px;
+}
+
+.agenda-service {
+  font-family: var(--font-display);
+  font-size: 1.25rem;
+  font-weight: 600;
+}
+
+.agenda-when {
+  font-size: 0.875rem;
+  color: var(--color-gold);
+  margin-top: 4px;
+}
+
+.agenda-price {
+  font-family: var(--font-display);
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: var(--color-gold);
+  margin-top: 8px;
+}
+
+.agenda-empty {
+  background-color: var(--color-champ);
+  border-radius: 24px;
+  padding: 40px 20px;
+  text-align: center;
+  color: var(--color-gold);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+
+.agenda-empty-btn {
+  margin-top: 8px;
+  background-color: var(--color-gold);
+  color: var(--color-ivory);
+  border: none;
+  border-radius: 9999px;
+  padding: 8px 20px;
+  font-size: 0.875rem;
+  cursor: pointer;
+}

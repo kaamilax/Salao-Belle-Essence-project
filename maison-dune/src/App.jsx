@@ -4,6 +4,8 @@ import AdmLogModal from "./components/admLogModal";
 import HomeV from "./pages/HomeV";
 import MobileNav from "./components/MobileNav";
 import AgendaPage from "./pages/AgendaPage";
+import PromoV from "./pages/PromoV";
+import BookingModal from "./components/BookingM";
 
 export default function App() {
   const [view, setView] = useState('home');
@@ -16,6 +18,12 @@ export default function App() {
   function showToast(msg) {
     setToastMsg(msg);
     setTimeout(() => setToastMsg(''), 2800);
+  }
+
+  function handleConfirmB(newBooking){
+    setBookings([...bookings, newBooking])
+    setSelectedService(null)
+    showToast(`Agendamento confirmado: ${newBooking.when}`)
   }
 
   return (
@@ -43,8 +51,7 @@ export default function App() {
         />
         )}
 
-        {view === 'promo' && <p>Tela de Promoções (próximo passo)</p>}
-
+        {view === 'promo' && (<PromoV onGoHome={() => setView('home')} />)}
       </main>
 
       <MobileNav 
@@ -55,6 +62,15 @@ export default function App() {
 
       {isLoginOpen && (
         <AdmLogModal onClose={() => setIsLoginOpen(false)} onLoginSuccess={showToast} />
+      )}
+
+      {selectedService && (
+        <BookingModal
+          service={selectedService}
+          onClose={() => setSelectedService(null)}
+          onConfirm={handleConfirmB}
+          onWarn={showToast}
+        />
       )}
 
       {toastMsg && (
