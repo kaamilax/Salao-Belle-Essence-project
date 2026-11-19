@@ -20,10 +20,18 @@ export default function App() {
     setTimeout(() => setToastMsg(''), 2800);
   }
 
-  function handleConfirmB(newBooking){
+  function handleConfirmB(newBooking) {
     setBookings([...bookings, newBooking])
     setSelectedService(null)
     showToast(`Agendamento confirmado: ${newBooking.when}`)
+  }
+
+  function handleDeleteBooking(idsToRemove) {
+    setBookings((prev) => prev.filter((b) => !idsToRemove.includes(b.id)))
+    // setSelectedIds?.([])
+    showToast(
+      idsToRemove.length === 1 ? 'Agendamento cancelado' : `${idsToRemove.length} agendamentos cancelados`
+    )
   }
 
   return (
@@ -37,27 +45,28 @@ export default function App() {
       <main className="main-content">
         {view === 'home' && (
           <HomeV
-          onBookService={(service) => {
-            setSelectedService(service)
-            showToast(`Selecionado: ${service.name}`)
-          }}
-          onGoToPromo={() => setView('promo')}
+            onBookService={(service) => {
+              setSelectedService(service)
+              showToast(`Selecionado: ${service.name}`)
+            }}
+            onGoToPromo={() => setView('promo')}
           />
         )}
 
         {view === 'agenda' && (<AgendaPage
-        bookings={bookings}
-        onGoHome={()=> setView('home')}
+          bookings={bookings}
+          onGoHome={() => setView('home')}
+          onDeleteBookings={handleDeleteBooking}
         />
         )}
 
         {view === 'promo' && (<PromoV onGoHome={() => setView('home')} />)}
       </main>
 
-      <MobileNav 
-      currentV={view}
-      onNavigate={setView}
-      onOpenLogin={() => setIsLoginOpen(true)}
+      <MobileNav
+        currentV={view}
+        onNavigate={setView}
+        onOpenLogin={() => setIsLoginOpen(true)}
       />
 
       {isLoginOpen && (

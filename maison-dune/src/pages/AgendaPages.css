@@ -66,3 +66,83 @@
   font-size: 0.875rem;
   cursor: pointer;
 }
+
+.agenda-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.agenda-title {
+  font-family: var(--font-display);
+  font-size: 1.875rem;
+  font-weight: 600;
+  margin-bottom: 0;
+}
+
+.delete-selected-btn {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background-color: #9e3b33;
+  color: var(--color-ivory);
+  border: none;
+  border-radius: 9999px;
+  padding: 8px 16px;
+  font-size: 0.875rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: opacity 0.2s;
+}
+
+.delete-selected-btn:hover {
+  opacity: 0.9;
+}
+
+.agenda-card {
+  background-color: var(--color-warm);
+  border: 1px solid var(--color-dune);
+  border-radius: 24px;
+  padding: 20px;
+  transition: border-color 0.2s, background-color 0.2s;
+}
+
+.agenda-card.selected {
+  border: 2px solid var(--color-gold);
+  background-color: var(--color-champ);
+}
+
+.agenda-card-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.select-btn {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 12px;
+  border-radius: 9999px;
+  border: 1px solid var(--color-amber);
+  background: transparent;
+  color: var(--color-gold);
+  font-size: 0.75rem;
+  font-weight: 500;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: all 0.2s;
+}
+
+.select-btn:hover {
+  background-color: var(--color-champ);
+}
+
+.select-btn.active {
+  background-color: var(--color-gold);
+  border-color: var(--color-gold);
+  color: var(--color-ivory);
+}
