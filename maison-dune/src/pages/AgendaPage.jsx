@@ -1,10 +1,14 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Calendar, Trash2, Check } from 'lucide-react'
 import { formatBR } from '../data/salonData'
 import './AgendaPages.css'
 
-export default function AgendaPage({ bookings, onGoHome, onDeleteBookings }) {
+export default function AgendaPage({ bookings, onGoHome, onDeleteBookings, currentUser }) {
     const [selectedIds, setSelectedIds] = useState([])
+
+    useEffect(() => {
+        setSelectedIds([])
+    }, [currentUser])
 
     function toggleSelect(id) {
         setSelectedIds((prev) =>
@@ -24,10 +28,13 @@ export default function AgendaPage({ bookings, onGoHome, onDeleteBookings }) {
         }
     }
 
+    const isAdm = currentUser?.role === 'admin'
+
     return (
         <div>
             <div className="agenda-header">
-                <h2 className="agenda-title">Meus agendamentos</h2>
+
+                <h2 className="agenda-title">{isAdm ? 'Todos os agendamentos' : 'Meus agendamentos'}</h2>
 
                 {selectedIds.length > 0 && (
                     <button
@@ -68,6 +75,13 @@ export default function AgendaPage({ bookings, onGoHome, onDeleteBookings }) {
                                 <p className="agenda-when">
                                     {b.when} · com {b.specialist}
                                 </p>
+
+                                {isAdm && (
+                                    <p className="agenda-client">
+                                        Cliente: {b.clientName || 'Não informado'}
+                                    </p>
+                                )}
+
                                 <p className="agenda-price">{formatBR(b.price)}</p>
                             </div>
                         );
@@ -76,10 +90,16 @@ export default function AgendaPage({ bookings, onGoHome, onDeleteBookings }) {
             ) : (
                 <div className="agenda-empty">
                     <Calendar size={32} />
-                    <p>Você ainda não tem agendamentos.</p>
-                    <button onClick={onGoHome} className="agenda-empty-btn">
-                        Escolher um serviço
-                    </button>
+                    <p>
+                        {isAdm
+                            ? 'Nenhum agendamento registrado no momento.'
+                            : 'Você ainda não tem agendamentos.'}
+                    </p>
+                    {!isAdm && (
+                        <button onClick={onGoHome} className="agenda-empty-btn">
+                            Escolher um serviço
+                        </button>
+                    )}
                 </div>
             )}
         </div>

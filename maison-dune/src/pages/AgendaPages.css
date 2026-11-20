@@ -146,3 +146,8 @@
   border-color: var(--color-gold);
   color: var(--color-ivory);
 }
+
+.agenda-client {
+  color: var(--color-gold);
+  font-size: 0.875rem;
+}

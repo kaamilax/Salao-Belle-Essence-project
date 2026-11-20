@@ -10,18 +10,47 @@ import BookingModal from "./components/BookingM";
 export default function App() {
   const [view, setView] = useState('home');
 
-  const [isLoginOpen, setIsLoginOpen] = useState(false);
-  const [selectedService, setSelectedService] = useState(null);
-  const [toastMsg, setToastMsg] = useState('');
-  const [bookings, setBookings] = useState([]);
+  const [currentUser, setCurrentUser] = useState(null)
+  const [isLoginOpen, setIsLoginOpen] = useState(false)
+  const [selectedService, setSelectedService] = useState(null)
+  const [toastMsg, setToastMsg] = useState('')
+  const [bookings, setBookings] = useState([])
+
+  const visibleBookings = !currentUser ? [] : currentUser.role === 'admin' ? bookings : bookings.filter((b) => b.clientEmail === currentUser.email)
+
+  function handleLogout() {
+    setCurrentUser(null)
+    showToast('Você saiu da conta!')
+  }
 
   function showToast(msg) {
     setToastMsg(msg);
     setTimeout(() => setToastMsg(''), 2800);
   }
 
+  function handleRequestBook(service) {
+    if (!currentUser) {
+      showToast('Faça login como cliente para agendar um horário')
+      setIsLoginOpen(true)
+      return;
+    }
+
+    if (currentUser.role === 'admin') {
+      showToast('Entre com uma conta de cliente para realizar agendamentos')
+      return;
+    }
+
+    setSelectedService(service)
+    showToast(`Selecionado: ${service.name}`)
+  }
+
+
   function handleConfirmB(newBooking) {
-    setBookings([...bookings, newBooking])
+    const bookingWithClient = {
+      ...newBooking,
+      clientName: currentUser?.name || 'Cliente', clientEmail: currentUser?.email, 
+    }
+    setBookings([...bookings, bookingWithClient])
     setSelectedService(null)
     showToast(`Agendamento confirmado: ${newBooking.when}`)
   }
@@ -40,23 +69,23 @@ export default function App() {
         currentView={view}
         onNavigate={setView}
         onOpenLogin={() => setIsLoginOpen(true)}
+        currentUser={currentUser}
+        onLogout={handleLogout}
       />
 
       <main className="main-content">
         {view === 'home' && (
           <HomeV
-            onBookService={(service) => {
-              setSelectedService(service)
-              showToast(`Selecionado: ${service.name}`)
-            }}
+            onBookService={handleRequestBook}
             onGoToPromo={() => setView('promo')}
           />
         )}
 
         {view === 'agenda' && (<AgendaPage
-          bookings={bookings}
+          bookings={visibleBookings}
           onGoHome={() => setView('home')}
           onDeleteBookings={handleDeleteBooking}
+          currentUser={currentUser}
         />
         )}
 
@@ -67,10 +96,18 @@ export default function App() {
         currentV={view}
         onNavigate={setView}
         onOpenLogin={() => setIsLoginOpen(true)}
+        currentUser={currentUser}
+        onLogout={handleLogout}
       />
 
       {isLoginOpen && (
-        <AdmLogModal onClose={() => setIsLoginOpen(false)} onLoginSuccess={showToast} />
+        <AdmLogModal onClose={() => setIsLoginOpen(false)}
+          onLoginSuccess={(userData) => {
+            setCurrentUser(userData)
+            showToast(`Bem-vindo(a), ${userData.name}!`)
+          }}
+
+        />
       )}
 
       {selectedService && (
