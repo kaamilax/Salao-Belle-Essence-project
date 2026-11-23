@@ -1,5 +1,7 @@
 package com.BelleEssence.API_BE.model;
 
+import com.BelleEssence.API_BE.exceptions.NullException;
+import com.BelleEssence.API_BE.exceptions.PrecoNullOUNegativoException;
 import jakarta.persistence.*;
 
 import java.time.LocalDate;
@@ -63,7 +65,7 @@ public class Agendamento {
     public void setServico(String servico) {
 
         if(servico == null || servico.isBlank()){
-            throw new IllegalArgumentException("The service cannot be null.");
+            throw new NullException("O serviço não pode ser vazio.");
         }
 
         this.servico = servico;
@@ -72,7 +74,7 @@ public class Agendamento {
     public void setPreco(Double preco) {
 
         if(preco == null || preco <= 0){
-            throw new IllegalArgumentException("The price cannot be null or have a negative value.");
+            throw new PrecoNullOUNegativoException("O preço não pode ser nulo ou negativo.");
         }
 
         this.preco = preco;
@@ -81,7 +83,7 @@ public class Agendamento {
     public void setDataAgendamento(LocalDate dataAgendamento) {
 
         if(dataAgendamento == null){
-            throw new IllegalArgumentException("The scheduling date cannot be null.");
+            throw new NullException("Data de agendamento não pode ser nula.");
         }
 
         this.dataAgendamento = dataAgendamento;
@@ -90,7 +92,7 @@ public class Agendamento {
     public void setHorario(LocalTime horario) {
 
         if(horario == null){
-            throw new IllegalArgumentException("The time cannot be null");
+            throw new NullException("O horário não pode ser nulo.");
         }
 
         this.turno = horario.isBefore(LocalTime.of(12,0)) ? Turno.MANHA : Turno.TARDE;
@@ -104,7 +106,7 @@ public class Agendamento {
     public void setCliente(Cliente cliente) {
 
         if(cliente == null){
-            throw new IllegalArgumentException("The client cannot be null.");
+            throw new NullException("Cliente não pode ser nulo.");
         }
 
         this.cliente = cliente;
@@ -113,7 +115,7 @@ public class Agendamento {
     public void setAdmin(Admin admin) {
 
         if(admin == null){
-            throw new IllegalArgumentException("The specialist/admin cannot be null.");
+            throw new NullException("Admin não pode ser nulo.");
         }
 
         this.admin = admin;

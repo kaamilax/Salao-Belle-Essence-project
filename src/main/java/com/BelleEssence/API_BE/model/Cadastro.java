@@ -1,5 +1,9 @@
 package com.BelleEssence.API_BE.model;
 
+import com.BelleEssence.API_BE.exceptions.EmailForaDoPadraoException;
+import com.BelleEssence.API_BE.exceptions.NullException;
+import com.BelleEssence.API_BE.exceptions.SenhaForaDoPadraoException;
+import com.BelleEssence.API_BE.exceptions.SenhaMenorQuePadraoException;
 import jakarta.persistence.*;
 
 import java.time.LocalDateTime;
@@ -41,7 +45,7 @@ public abstract class Cadastro {
     public void setName(String name) {
 
         if(name == null || name.isBlank()){
-            throw new IllegalArgumentException("The name cannot by empty or null");
+            throw new NullException("O nome não pode ser nulo ou vazio.");
         }
 
         this.name = name;
@@ -52,7 +56,7 @@ public abstract class Cadastro {
         if(email == null || email.isBlank()) throw new IllegalArgumentException("The Email cannot by null or empty.");
 
         if(!email.matches("([a-zA-Z\\d\\._-])+@([a-zA-Z])+(\\.([a-zA-Z])+)+")){
-            throw new IllegalArgumentException("The email must be in a standardized format.");
+            throw new EmailForaDoPadraoException("O email deve estar no padrão correto.");
         }
 
         this.email = email;
@@ -61,11 +65,11 @@ public abstract class Cadastro {
     public void setPassw(String passw) {
 
         if(passw == null || passw.isBlank()){
-            throw new IllegalArgumentException("The password cannot by empty or null");
+            throw new NullException("A senha não pode ser nula ou vazia.");
         }
 
         if(passw.length() < 6){
-            throw new IllegalArgumentException("The password must be six characters long.");
+            throw new SenhaMenorQuePadraoException("Senha deve conter pelo menos 6 dígitos.");
         }
 
         boolean cStringUpper=false, cDig=false, cStringLower=false;
@@ -87,7 +91,7 @@ public abstract class Cadastro {
         }
 
         if(!cStringLower || !cStringUpper || !cDig){
-            throw new IllegalArgumentException("The password must contain at least one digit, one uppercase letter, and one lowercase letter.");
+            throw new SenhaForaDoPadraoException("The password must contain at least one digit, one uppercase letter, and one lowercase letter.");
         }
 
         this.passw = passw;

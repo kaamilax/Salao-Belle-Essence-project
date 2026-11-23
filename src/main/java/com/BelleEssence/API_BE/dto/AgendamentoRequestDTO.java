@@ -4,8 +4,8 @@ import java.time.LocalDate;
 import java.time.LocalTime;
 
 public record AgendamentoRequestDTO(
-        Long cliendId,
-        Long AdminId,
+        Long clientId,
+        Long adminId,
         String servico,
         Double preco,
         LocalDate dataAgendamento,
