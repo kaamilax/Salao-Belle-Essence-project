@@ -1,19 +1,29 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { X } from 'lucide-react';
 import {
   DAYS_OF_WEEK,
   MORNING_SLOTS,
   AFTERNOON_SLOTS,
-  SPECIALISTS,
   formatBR,
   getInitials,
 } from '../data/salonData';
+import { api } from '../services/api';
 import './BookingM.css';
 
 export default function BookingModal({ service, onClose, onConfirm, onWarn }) {
   const [dayIndex, setDayIndex] = useState(0);
   const [selectedTime, setSelectedTime] = useState(null);
   const [proIndex, setProIndex] = useState(0);
+  const [specialists, setSpecialists] = useState([]);
+  const [loadingPros, setLoadingPros] = useState(true);
+
+  useEffect(() => {
+    api
+      .listarAdmins()
+      .then((lista) => setSpecialists(lista))
+      .catch(() => onWarn('Erro ao carregar especialistas da API'))
+      .finally(() => setLoadingPros(false));
+  }, []);
 
   const nextDays = Array.from({ length: 7 }, (_, i) => {
     const d = new Date();
@@ -27,17 +37,25 @@ export default function BookingModal({ service, onClose, onConfirm, onWarn }) {
       return;
     }
 
+    if (specialists.length === 0) {
+      onWarn('Nenhuma especialista cadastrada no sistema');
+      return;
+    }
+
     const d = nextDays[dayIndex];
-    const dayStr = String(d.getDate()).padStart(2, '0');
+    const year = d.getFullYear();
     const monthStr = String(d.getMonth() + 1).padStart(2, '0');
-    const when = `${DAYS_OF_WEEK[d.getDay()]}, ${dayStr}/${monthStr} às ${selectedTime}`;
+    const dayStr = String(d.getDate()).padStart(2, '0');
+    const dataAgendamento = `${year}-${monthStr}-${dayStr}`; 
+
+    const selectedPro = specialists[proIndex];
 
     onConfirm({
-      id: Date.now(),
-      name: service.name,
-      price: service.price,
-      when,
-      specialist: SPECIALISTS[proIndex].name,
+      adminId: selectedPro.id,
+      servico: service.name,
+      preco: service.price,
+      dataAgendamento,
+      horario: selectedTime,
     });
   }
 
@@ -103,18 +121,26 @@ export default function BookingModal({ service, onClose, onConfirm, onWarn }) {
           </div>
 
           <h3 className="book-section-title spaced">Especialista</h3>
-          <div className="pros-scroll">
-            {SPECIALISTS.map((pro, i) => (
-              <button
-                key={pro.name}
-                onClick={() => setProIndex(i)}
-                className={`pro-option ${proIndex === i ? 'active' : ''}`}
-              >
-                <span className="pro-option-avatar">{getInitials(pro.name)}</span>
-                <span className="pro-option-name">{pro.name.split(' ')[0]}</span>
-              </button>
-            ))}
-          </div>
+          {loadingPros ? (
+            <p style={{ fontSize: '0.85rem' }}>Carregando especialistas...</p>
+          ) : specialists.length === 0 ? (
+            <p style={{ fontSize: '0.85rem', color: '#e11d48' }}>
+              Nenhuma especialista cadastrada. Crie uma conta Admin primeiro.
+            </p>
+          ) : (
+            <div className="pros-scroll">
+              {specialists.map((pro, i) => (
+                <button
+                  key={pro.id}
+                  onClick={() => setProIndex(i)}
+                  className={`pro-option ${proIndex === i ? 'active' : ''}`}
+                >
+                  <span className="pro-option-avatar">{getInitials(pro.name)}</span>
+                  <span className="pro-option-name">{pro.name.split(' ')[0]}</span>
+                </button>
+              ))}
+            </div>
+          )}
         </div>
 
         <div className="book-footer">
@@ -127,5 +153,5 @@ export default function BookingModal({ service, onClose, onConfirm, onWarn }) {
         </div>
       </div>
     </div>
-  )
+  );
 }

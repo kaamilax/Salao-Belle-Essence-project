@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import Header from "./components/Header";
 import AdmLogModal from "./components/admLogModal";
 import HomeV from "./pages/HomeV";
@@ -6,61 +6,115 @@ import MobileNav from "./components/MobileNav";
 import AgendaPage from "./pages/AgendaPage";
 import PromoV from "./pages/PromoV";
 import BookingModal from "./components/BookingM";
+import { DAYS_OF_WEEK } from "./data/salonData";
+import { api } from "./services/api";
+
+function formatBookingFromApi(dto) {
+  const [year, month, day] = dto.dataAgendamento.split("-").map(Number);
+  const dateObj = new Date(year, month - 1, day);
+  const dayName = DAYS_OF_WEEK[dateObj.getDay()];
+  const dayStr = String(day).padStart(2, "0");
+  const monthStr = String(month).padStart(2, "0");
+  const timeStr = dto.horario.slice(0, 5); 
+
+  return {
+    id: dto.id,
+    name: dto.servico,
+    price: dto.preco,
+    when: `${dayName}, ${dayStr}/${monthStr} às ${timeStr} (${dto.turno})`,
+    specialist: dto.nomeAdmin,
+    clientName: dto.nomeCliente,
+    clientId: dto.clienteId,
+    adminId: dto.adminId,
+  };
+}
 
 export default function App() {
-  const [view, setView] = useState('home');
+  const [view, setView] = useState("home");
+  const [currentUser, setCurrentUser] = useState(null);
+  const [isLoginOpen, setIsLoginOpen] = useState(false);
+  const [selectedService, setSelectedService] = useState(null);
+  const [toastMsg, setToastMsg] = useState("");
+  const [bookings, setBookings] = useState([]);
 
-  const [currentUser, setCurrentUser] = useState(null)
-  const [isLoginOpen, setIsLoginOpen] = useState(false)
-  const [selectedService, setSelectedService] = useState(null)
-  const [toastMsg, setToastMsg] = useState('')
-  const [bookings, setBookings] = useState([])
+  useEffect(() => {
+    if (!currentUser) {
+      setBookings([]);
+      return;
+    }
 
-  const visibleBookings = !currentUser ? [] : currentUser.role === 'admin' ? bookings : bookings.filter((b) => b.clientEmail === currentUser.email)
+    const fetchBookings =
+      currentUser.role === "admin"
+        ? api.listarPorAdmin(currentUser.id)
+        : api.listarPorCliente(currentUser.id);
+
+    fetchBookings
+      .then((lista) => setBookings(lista.map(formatBookingFromApi)))
+      .catch((err) => showToast(err.message));
+  }, [currentUser]);
 
   function handleLogout() {
-    setCurrentUser(null)
-    showToast('Você saiu da conta!')
+    setCurrentUser(null);
+    setBookings([]);
+    showToast("Você saiu da conta!");
   }
 
   function showToast(msg) {
     setToastMsg(msg);
-    setTimeout(() => setToastMsg(''), 2800);
+    setTimeout(() => setToastMsg(""), 3200);
   }
 
   function handleRequestBook(service) {
     if (!currentUser) {
-      showToast('Faça login como cliente para agendar um horário')
-      setIsLoginOpen(true)
+      showToast("Faça login como cliente para agendar um horário");
+      setIsLoginOpen(true);
       return;
     }
 
-    if (currentUser.role === 'admin') {
-      showToast('Entre com uma conta de cliente para realizar agendamentos')
+    if (currentUser.role === "admin") {
+      showToast("Entre com uma conta de cliente para realizar agendamentos");
       return;
     }
 
-    setSelectedService(service)
-    showToast(`Selecionado: ${service.name}`)
+    setSelectedService(service);
+    showToast(`Selecionado: ${service.name}`);
   }
 
+  async function handleConfirmB(bookingPayload) {
+    try {
+      const created = await api.criarAgendamento({
+        ...bookingPayload,
+        clientId: currentUser.id,
+      });
 
-  function handleConfirmB(newBooking) {
-    const bookingWithClient = {
-      ...newBooking,
-      clientName: currentUser?.name || 'Cliente', clientEmail: currentUser?.email, 
+      const formatted = formatBookingFromApi(created);
+      setBookings((prev) => [...prev, formatted]);
+      setSelectedService(null);
+      showToast(`Agendamento confirmado: ${formatted.when}`);
+    } catch (err) {
+      showToast(err.message);
     }
-    setBookings([...bookings, bookingWithClient])
-    setSelectedService(null)
-    showToast(`Agendamento confirmado: ${newBooking.when}`)
   }
 
-  function handleDeleteBooking(idsToRemove) {
-    setBookings((prev) => prev.filter((b) => !idsToRemove.includes(b.id)))
-    // setSelectedIds?.([])
-    showToast(
-      idsToRemove.length === 1 ? 'Agendamento cancelado' : `${idsToRemove.length} agendamentos cancelados`
-    )
+  async function handleDeleteBooking(idsToRemove) {
+    try {
+      await Promise.all(
+        idsToRemove.map((id) =>
+          currentUser.role === "admin"
+            ? api.cancelarPorAdmin(id, currentUser.id)
+            : api.cancelarPorCliente(id, currentUser.id)
+        )
+      );
+
+      setBookings((prev) => prev.filter((b) => !idsToRemove.includes(b.id)));
+      showToast(
+        idsToRemove.length === 1
+          ? "Agendamento cancelado"
+          : `${idsToRemove.length} agendamentos cancelados`
+      );
+    } catch (err) {
+      showToast(err.message);
+    }
   }
 
   return (
@@ -74,22 +128,23 @@ export default function App() {
       />
 
       <main className="main-content">
-        {view === 'home' && (
+        {view === "home" && (
           <HomeV
             onBookService={handleRequestBook}
-            onGoToPromo={() => setView('promo')}
+            onGoToPromo={() => setView("promo")}
           />
         )}
 
-        {view === 'agenda' && (<AgendaPage
-          bookings={visibleBookings}
-          onGoHome={() => setView('home')}
-          onDeleteBookings={handleDeleteBooking}
-          currentUser={currentUser}
-        />
+        {view === "agenda" && (
+          <AgendaPage
+            bookings={bookings}
+            onGoHome={() => setView("home")}
+            onDeleteBookings={handleDeleteBooking}
+            currentUser={currentUser}
+          />
         )}
 
-        {view === 'promo' && (<PromoV onGoHome={() => setView('home')} />)}
+        {view === "promo" && <PromoV onGoHome={() => setView("home")} />}
       </main>
 
       <MobileNav
@@ -101,12 +156,12 @@ export default function App() {
       />
 
       {isLoginOpen && (
-        <AdmLogModal onClose={() => setIsLoginOpen(false)}
+        <AdmLogModal
+          onClose={() => setIsLoginOpen(false)}
           onLoginSuccess={(userData) => {
-            setCurrentUser(userData)
-            showToast(`Bem-vindo(a), ${userData.name}!`)
+            setCurrentUser(userData);
+            showToast(`Bem-vindo(a), ${userData.name}!`);
           }}
-
         />
       )}
 
@@ -119,12 +174,7 @@ export default function App() {
         />
       )}
 
-      {toastMsg && (
-        <div className="toast">
-          {toastMsg}
-        </div>
-      )}
+      {toastMsg && <div className="toast">{toastMsg}</div>}
     </div>
   );
-
 }
