@@ -3,6 +3,7 @@ package com.BelleEssence.API_BE;
 
 import com.BelleEssence.API_BE.dto.AgendamentoRequestDTO;
 import com.BelleEssence.API_BE.dto.AgendamentoResponseDTO;
+import com.BelleEssence.API_BE.exceptions.AcessoNegadoException;
 import com.BelleEssence.API_BE.exceptions.ConflitoDeDadosException;
 import com.BelleEssence.API_BE.model.Admin;
 import com.BelleEssence.API_BE.model.Agendamento;
@@ -91,13 +92,58 @@ public class AgendamentoServiceTest {
         verify(clienteRepository, never()).findById(any());
         verify(agendamentoRepository, never()).save(any());
 
+    }
 
+    @Test
+    @DisplayName("Deve cancelar agendamento com sucesso")
+    void deveCancelarAgendamentoComSucesso(){
 
+        LocalDate data = LocalDate.of(2026, 12, 15);
+        LocalTime horario = LocalTime.of(10,0);
+
+        Cliente clienteF = new Cliente();
+        clienteF.setName("Lucia");
+        clienteF.setId(3L);
+
+        Admin adminF = new Admin();
+        adminF.setName("claudia");
+        adminF.setId(1L);
+
+        Agendamento agendamentoF = new Agendamento(clienteF,adminF, "corte", 90.0, horario, data);
+        agendamentoF.setId(1L);
+
+        when(agendamentoRepository.findById(1L)).thenReturn(Optional.of(agendamentoF));
+
+        agendamentoService.cancelarPorAdmin(agendamentoF.getId(), adminF.getId());
 
     }
 
 
+    @Test
+    @DisplayName("Deve lançar AcessoNegadoException")
+    void deveLancarAcessoNegadoException(){
 
+        LocalDate data = LocalDate.of(2026, 12, 15);
+        LocalTime horario = LocalTime.of(10,0);
 
+        Cliente clienteF = new Cliente();
+        clienteF.setName("Lucia");
+        clienteF.setId(1L);
+
+        Admin adminF = new Admin();
+        adminF.setName("claudia");
+        adminF.setId(2L);
+
+        Agendamento agendamentoF = new Agendamento(clienteF,adminF, "corte", 90.0, horario, data);
+        agendamentoF.setId(1L);
+
+        //when sempre vai um repository e nunca um service (obj real);
+        when(agendamentoRepository.findById(1L)).thenReturn(Optional.of(agendamentoF));
+
+        assertThrows(AcessoNegadoException.class, () -> {agendamentoService.cancelarPorAdmin(agendamentoF.getId(), 9L);});
+
+//        verify(agendamentoRepository, never()).delete(any());
+
+    }
 
 }

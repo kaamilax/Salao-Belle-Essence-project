@@ -62,6 +62,10 @@ public class Agendamento {
 
     }
 
+    public void setId(Long id) {
+        this.id = id;
+    }
+
     public void setServico(String servico) {
 
         if(servico == null || servico.isBlank()){
