@@ -2,6 +2,7 @@ package com.BelleEssence.API_BE.controller;
 
 import com.BelleEssence.API_BE.dto.CadastroRequestDTO;
 import com.BelleEssence.API_BE.dto.LoginRequestDTO;
+import com.BelleEssence.API_BE.dto.LoginResponseDTO;
 import com.BelleEssence.API_BE.dto.UsuarioResponseDTO;
 import com.BelleEssence.API_BE.service.AdminService;
 import org.springframework.http.HttpStatus;
@@ -22,12 +23,12 @@ public class AdminController {
     }
 
     @PostMapping("/cadastro")
-    public ResponseEntity<UsuarioResponseDTO> cadastrar(@RequestBody CadastroRequestDTO dto){
+    public ResponseEntity<LoginResponseDTO> cadastrar(@RequestBody CadastroRequestDTO dto) {
         return ResponseEntity.status(HttpStatus.CREATED).body(adminService.cadastrar(dto));
     }
 
     @PostMapping("/login")
-    public ResponseEntity<UsuarioResponseDTO> login(@RequestBody LoginRequestDTO dto){
+    public ResponseEntity<LoginResponseDTO> login(@RequestBody LoginRequestDTO dto){
         return ResponseEntity.ok(adminService.login(dto));
     }
 

@@ -12,7 +12,6 @@ import com.BelleEssence.API_BE.repository.AdminRepository;
 import com.BelleEssence.API_BE.repository.AgendamentoRepository;
 import com.BelleEssence.API_BE.repository.ClienteRepository;
 import com.BelleEssence.API_BE.service.AgendamentoService;
-import net.bytebuddy.asm.Advice;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -142,7 +141,7 @@ public class AgendamentoServiceTest {
 
         assertThrows(AcessoNegadoException.class, () -> {agendamentoService.cancelarPorAdmin(agendamentoF.getId(), 9L);});
 
-//        verify(agendamentoRepository, never()).delete(any());
+        verify(agendamentoRepository, never()).delete(any());
 
     }
 

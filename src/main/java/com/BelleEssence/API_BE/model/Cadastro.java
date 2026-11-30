@@ -5,11 +5,13 @@ import com.BelleEssence.API_BE.exceptions.NullException;
 import com.BelleEssence.API_BE.exceptions.SenhaForaDoPadraoException;
 import com.BelleEssence.API_BE.exceptions.SenhaMenorQuePadraoException;
 import jakarta.persistence.*;
+import org.apache.catalina.UserDatabase;
+import org.springframework.security.core.userdetails.UserDetails;
 
 import java.time.LocalDateTime;
 
 @MappedSuperclass
-public abstract class Cadastro {
+public abstract class Cadastro implements UserDetails {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -41,6 +43,41 @@ public abstract class Cadastro {
     public void onCreate(){
         this.date_of_login = LocalDateTime.now();
     }
+
+    @Override
+    public String getPassword(){
+        return this.passw;
+    }
+
+    @Override
+    public String getUsername(){
+        return this.email;
+    }
+
+    @Override
+    public boolean isAccountNonExpired(){
+        return true;
+    }
+
+    @Override
+    public boolean isAccountNonLocked(){
+        return true;
+    }
+
+    @Override
+    public boolean isCredentialsNonExpired(){
+        return true;
+    }
+
+    @Override
+    public boolean isEnabled(){
+        return true;
+    }
+
+    public void setSenhaCriptografada(String senhaHash){
+        this.passw = senhaHash;
+    }
+
 
     public void setId(Long id) {
         this.id = id;
